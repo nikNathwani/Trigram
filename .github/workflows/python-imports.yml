@@ -1,0 +1,39 @@
+# Smoke test for the Python tools (tools/): builds the venv from
+# tools/requirements.txt the same way upkeep does locally (uv, Python from
+# .python-version), then checks every third-party package the code imports
+# still loads (tools/deprecated is skipped). Catches broken dependency
+# updates; not a behavior test.
+name: Python imports
+
+on:
+    push:
+        branches: [main]
+        paths:
+            [
+                "tools/**",
+                ".python-version",
+                ".github/scripts/check_python_imports.py",
+                ".github/workflows/python-imports.yml",
+            ]
+    pull_request:
+        paths:
+            [
+                "tools/**",
+                ".python-version",
+                ".github/scripts/check_python_imports.py",
+                ".github/workflows/python-imports.yml",
+            ]
+    workflow_dispatch:
+
+jobs:
+    imports:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: astral-sh/setup-uv@v10.2.0 # this action only tags full versions
+            - name: Create the venv (Python version from .python-version)
+              run: |
+                  uv venv --managed-python .venv
+                  uv pip install --python .venv/bin/python -r tools/requirements.txt
+            - name: Check that every imported package loads
+              run: .venv/bin/python .github/scripts/check_python_imports.py tools deprecated
