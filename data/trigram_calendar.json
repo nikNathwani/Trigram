@@ -143,5 +143,6 @@
  "LOP",
  "WHI",
  "DEM",
- "SAT"
+ "SAT",
+ "TRU"
 ]
